@@ -11,7 +11,7 @@ mod sim;
 mod topo;
 mod torso;
 
-use motion::{Motion, REST};
+use motion::{Motion, Swing, REST};
 use pair::Map;
 use shape::{Shape, FRAME, INPUTS};
 use sim::{Sim, SCALARS};
@@ -28,6 +28,7 @@ struct Engine {
     sims: [Sim; 2],
     maps: [Map; 2],
     motion: Option<Motion>,
+    swing: Option<Swing>,
     both: bool,
     start: Vec<f64>, // balance with gravity, where every walk or run begins
     start2: Vec<f64>, // the same of the other side
@@ -50,7 +51,7 @@ fn engine() -> &'static mut Engine {
             let t = Topo::new();
             let (fr, ne) = (t.fr, t.edges.len());
             Engine {
-                shape: Shape::new(&t), sims: [Sim::new(&t), Sim::new(&t)], maps: [Map::new(), Map::new()], motion: None, both: false, start: vec![0.0; t.nn * 3], start2: vec![0.0; t.nn * 3], twins: true,
+                shape: Shape::new(&t), sims: [Sim::new(&t), Sim::new(&t)], maps: [Map::new(), Map::new()], motion: None, swing: None, both: false, start: vec![0.0; t.nn * 3], start2: vec![0.0; t.nn * 3], twins: true,
                 torso: Box::new(Torso { a: [1.0; TN], b: [1.0; TN], c: [0.0; TN], p: [2.0; TN] }),
                 load: vec![0.0; fr], stretch: vec![0.0; ne], share: vec![0.0; fr], left: vec![1.0; fr], weak: false, longer: false, topo: t,
             }
@@ -60,7 +61,7 @@ fn engine() -> &'static mut Engine {
 
 /// Buffers by number. 0..=19 are the prepared values of the first side, in the order of the test in tests/check-prepare.mjs.
 fn slot(id: u32) -> (*mut f64, usize) {
-    let Engine { torso, shape: h, sims: [s, other], motion, load, stretch, share, left, .. } = engine();
+    let Engine { torso, shape: h, sims: [s, other], motion, swing, load, stretch, share, left, .. } = engine();
     let none: &mut [f64] = &mut [];
     let v: &mut [f64] = match id {
         0 => &mut s.p, 1 => &mut s.r0, 2 => &mut s.pb, 3 => &mut s.an, 4 => &mut s.kt, 5 => &mut s.aw, 6 => &mut s.tax, 7 => &mut s.mk,
@@ -76,6 +77,7 @@ fn slot(id: u32) -> (*mut f64, usize) {
         33 => motion.as_mut().map_or(none, |m| &mut m.f1),
         34 => motion.as_mut().map_or(none, |m| &mut m.track),
         35 => &mut other.pb,
+        36 => swing.as_mut().map_or(none, |w| &mut w.trunk),
         _ => none,
     };
     (v.as_mut_ptr(), v.len())
@@ -223,6 +225,38 @@ pub extern "C" fn turn(forward: f64, side: f64, rounds: usize) {
     if s.p.iter().chain(&other.p).all(|v| v.is_finite()) {
         start.copy_from_slice(&s.p);
         start2.copy_from_slice(&other.p);
+    }
+}
+
+/// The body is going to be moved by hand in the position of the inputs. Write the two sides of its balance to buffers 0 and 26
+/// after this call, then call hold().
+#[no_mangle]
+pub extern "C" fn begin_swing() {
+    let e = engine();
+    e.motion = None;
+    let (th, ph, side) = (e.shape.i.p.to_radians(), e.shape.i.q.to_radians(), e.shape.i.q != 0.0);
+    let (left, stretch) = (e.weak.then_some(&e.left[..]), e.longer.then_some(&e.stretch[..]));
+    for (s, m) in e.sims.iter_mut().zip([1.0, -1.0]) {
+        s.prepare(&e.topo, &e.torso, &e.shape, 1.0, 1 << 30, [m * ph.sin(), th.sin() * ph.cos(), -th.cos() * ph.cos()], !side, None, left, stretch);
+        s.sc.ramp = 0.0;
+    }
+}
+
+/// damping: 1/s; dt: seconds per step.
+#[no_mangle]
+pub extern "C" fn hold(damping: f64, dt: f64) {
+    let e = engine();
+    e.swing = Some(Swing::new(&e.topo, &e.torso, &mut e.sims, damping, dt));
+}
+
+/// Goes on for some steps while the hand pulls the trunk to this place (cm, in the frame of the body).
+/// Its real place, speed and acceleration are in buffer 36.
+#[no_mangle]
+pub extern "C" fn swing(x: f64, y: f64, z: f64, steps: usize) {
+    let Engine { topo: t, torso: b, sims, maps, swing, shape, .. } = engine();
+    let Some(w) = swing else { return };
+    for _ in 0..steps {
+        w.step(t, b, sims, maps, [x, y, z], shape.i.q != 0.0);
     }
 }
 

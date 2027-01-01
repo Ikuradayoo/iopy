@@ -475,7 +475,7 @@ impl Sim {
 }
 
 /// Mean difference to the neighbours.
-fn spread(t: &Topo, from: &[f64], to: &mut [f64]) {
+pub fn spread(t: &Topo, from: &[f64], to: &mut [f64]) {
     to.fill(0.0);
     for &[i, j] in &t.edges {
         let (i, j) = (i as usize * 3, j as usize * 3);
