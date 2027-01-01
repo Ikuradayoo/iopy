@@ -1,0 +1,21 @@
+// The functions for an AI, in the built page: node tests/check-api.mjs (the page runs in Chrome without a window)
+import { withPage } from './compare-pages.mjs';
+const T = `(async()=>{const c=chestModel,out=[],ok=(n,x)=>out.push([n,!!x]);for(let i=0;i<300&&!SDONE;i++)await new Promise(r=>setTimeout(r,50));
+const d=c.describe();ok('describe: 39 items, 6 knobs, 13 presets',d.items.length==39&&d.knobs.length==6&&d.presets.length==13&&JSON.stringify(d).length>1e4);
+const a=c.results();ok('results at the standard shape',a.ok&&Math.abs(a.right.movedByGravity-2.2)<.01&&Math.abs(a.right.collarboneToTip-20.3)<.01&&Math.abs(a.right.tipToFold-9.75)<.01);
+const before=JSON.stringify(c.state().values);
+const bad=await c.set({S:20,zz:1,d:99,K:'12',e:NaN});ok('wrong input is refused with a reason, and nothing changes',!bad.ok&&bad.errors.length==4&&JSON.stringify(c.state().values)==before);
+ok('weakening needs a run first',!(await c.set({E:50})).ok);ok('no list instead of an object',!(await c.set([1])).ok&&!(await c.set(null)).ok);
+const s=await c.set({S:0});ok('set: looser strands hang lower',s.ok&&s.right.tip[2]<a.right.tip[2]-1&&c.state().values.S==0);
+const k=await c.knobs({lift:1});ok('knobs: up from the new shape',k.ok&&k.right.tip[2]>s.right.tip[2]+1&&c.state().knobs.lift==1);
+const p=await c.preset('離れ型');ok('preset',p.ok&&c.state().preset=='離れ型'&&c.state().knobs.lift==0&&c.state().values.S==40);ok('unknown preset is refused',!(await c.preset('x')).ok);
+const view=JSON.stringify([yaw,pit,zm,on]),f=c.picture({yaw:0,pitch:0}),q=c.picture({yaw:90,pitch:0});ok('pictures differ by direction, the view stays',f.startsWith('data:image/png')&&f.length>5000&&f!=q&&JSON.stringify([yaw,pit,zm,on])==view);
+await c.set({d:18.25,S:33.3});const e=JSON.parse(c.presetEntry('試し'));ok('presetEntry holds exactly this shape',e.values.d==18.25&&e.values.S==33.3);const now=JSON.stringify(c.state().values);await c.reset();await new Promise(r=>{waiting.push(r);preset(e.values,e.name);});ok('and gives it back',JSON.stringify(c.state().values)==now);
+const m=await c.move('walk');ok('move',m.ok&&/cm/.test(m.total)&&c.state().showing=='walk');const g=await c.set({G:.5});ok('a change ends the walk',g.ok&&c.state().showing=='gravity');
+const w=await c.set({E:40});ok('weakening works after a walk',w.ok&&c.state().values.E==40);
+await c.set({p:45,E:0});ok('no walk while leaning',!(await c.move('run')).ok);
+const two=await Promise.all([c.set({p:0}),c.set({S:10})]);ok('two calls at once both get an answer',two.every(r=>r.ok)&&c.state().values.S==10);
+return JSON.stringify(out);})()`;
+const pages = ['docs/index.html', 'docs/js/index.html'], all = await Promise.all(pages.map(p => withPage(p, T).then(JSON.parse)));
+all.forEach((r, i) => { r.filter(x => !x[1]).forEach(x => console.log('FAILED', pages[i], x[0])); console.log(pages[i], r.filter(x => x[1]).length + ' of ' + r.length + ' checks passed'); });
+process.exit(all.flat().some(x => !x[1]) ? 1 : 0);

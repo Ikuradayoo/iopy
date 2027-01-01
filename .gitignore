@@ -1,0 +1,4 @@
+target/
+node_modules/
+archive/growth-data.json
+experimental/

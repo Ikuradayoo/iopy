@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>胸部の形と重力のモデル<!--TITLE--></title>
+<meta name="description" content="重力の有無で胸部の軟らかい組織の形がどう変わるかを見る、回転できる立体シミュレーション。体積、付け根の間隔・半径・縦横比、胸郭の幅と奥行、傾き、硬さ、体の向きをスライダーで変えると形を計算し直す。灰色の胴体と紫の網目で描いた模式的な物理モデル。">
+<style>
+/*STYLE*/
+</style></head><body>
+<h1>胸部の形と重力のモデル <!--SUB--><span class="n" id="eng"></span></h1>
+<main>
+<div class="view">
+<div style="display:flex;gap:8px;margin-bottom:8px"><button id="g0" style="flex:1;min-height:44px">無重力</button><button id="g1" style="flex:1;min-height:44px">重力あり</button><button id="g2" style="flex:1;min-height:44px">歩く</button><button id="g3" style="flex:1;min-height:44px">走る</button></div>
+<div style="position:relative"><canvas id="c" role="img" aria-label="立体モデル。ドラッグまたは向きのスライダーで回転" style="width:100%;display:block;touch-action:none;cursor:grab"></canvas><div style="position:absolute;left:0;top:0;display:flex;gap:4px;align-items:center;flex-wrap:wrap" role="group" aria-label="絵をドラッグしたときに回すもの"><button id="mdV" style="min-height:36px;padding:0 10px;font-size:12px;background:var(--bg)">視点を回す</button><button id="mdM" style="min-height:36px;padding:0 10px;font-size:12px;background:var(--bg)">モデルを回す</button><span id="mdT" class="n" style="width:100%;pointer-events:none"></span></div></div>
+<div id="ex" hidden>
+<div style="display:flex;gap:4px;margin-top:4px"><button id="xp" style="flex:1.2;min-height:40px;font-size:13px">一時停止</button><button id="xs" style="flex:1.2;min-height:40px;font-size:13px">等速</button><button id="x0" style="flex:1;min-height:40px;font-size:13px">靭帯の伸び</button><button id="x1" style="flex:1;min-height:40px;font-size:13px">靭帯の力</button><button id="x2" style="flex:1;min-height:40px;font-size:13px">皮膚の伸び</button></div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);margin-top:4px"><span>0</span><span id="xb" style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(72,64,160),rgb(150,62,150),rgb(214,84,96),rgb(244,150,66),rgb(255,226,120))"></span><span id="xm"></span></div>
+<div style="display:flex;gap:12px;font-size:12px;margin-top:2px"><span style="color:#e8773d">━ 先端の上下(体に対して)</span><span style="color:var(--text-secondary)">┅ 体の上下</span><span id="xh" style="margin-left:auto;color:var(--text-secondary)"></span></div><canvas id="xg" style="width:100%;height:54px;display:block" role="img" aria-label="先端の上下の動きの時間変化"></canvas>
+</div>
+</div>
+<div class="ctl"><div id="xr" hidden style="border:1px solid var(--border-accent);border-radius:8px;padding:10px 12px;margin:8px 0"><div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px"><span style="color:var(--text-secondary)">先端の揺れ(体に対して)</span><b id="xa" style="font-weight:500"></b><span style="color:var(--text-secondary)">3方向の合計</span><b id="xq" style="font-weight:500"></b><span style="color:var(--text-secondary)">体の上下動</span><b id="xt" style="font-weight:500"></b><span style="color:var(--text-secondary)">靭帯の伸びが最大の所</span><b id="xc" style="font-weight:500"></b><span style="color:var(--text-secondary)">靭帯の力が最大の所</span><b id="xd" style="font-weight:500"></b><span style="color:var(--text-secondary)">皮膚の最大の伸び</span><b id="xe" style="font-weight:500"></b></div><div style="display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:10px;align-items:center;margin-top:8px"><label for="H">減衰比</label><input id="H" type="range" min="0.12" max="0.8" step="0.01" value="0.35" style="width:100%;min-width:0"><span id="Ho" style="text-align:right">0.35</span></div><div class="n">小さいほど揺れが長く残り、大きくなります。文献は約0.22と約0.48で、標準はその中間です。</div><button id="xx" style="width:100%;min-height:44px;margin-top:10px">運動を終えて体型の設定に戻る</button><div class="n" style="margin-top:6px">運動中は体型の設定を固定しています。</div></div>
+<div id="pr"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b style="font-weight:600">簡易調整</b><button id="k00" style="min-height:36px;padding:0 12px;font-size:13px">つまみを中央に戻す</button></div>
+<div id="kb" class="g"></div><div id="ki" class="n"></div>
+<!--MORE--><details id="ai"><summary>AIと会話して調整(このPCで動くAI)</summary>
+<div class="n">OllamaやLM Studioなど、自分のPCで動くAIにつなぎます。APIキーは要りません。会話は、下のアドレスのほかには送りません。</div>
+<div style="display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0;font-size:14px"><label for="aiK">種類</label><select id="aiK" style="min-height:40px;width:100%;font:inherit;font-size:14px;color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:0 8px;grid-column:2/4"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="other">その他(OpenAI互換)</option></select>
+<label for="aiU">アドレス</label><input id="aiU" type="url" autocomplete="off" spellcheck="false" style="min-height:40px;width:100%;font:inherit;font-size:14px;color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:0 8px"><button id="aiC" style="min-height:40px;padding:0 14px">つなぐ</button>
+<label for="aiM">モデル</label><select id="aiM" style="min-height:40px;width:100%;font:inherit;font-size:14px;color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:0 8px;grid-column:2/4"></select>
+<label for="aiD">動かす所</label><select id="aiD" style="min-height:40px;width:100%;font:inherit;font-size:14px;color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:0 8px;grid-column:2/4"><option value="deep">詳細調整(39項目)</option><option value="knobs">簡易調整(6つのつまみ)</option></select></div>
+<label style="display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px"><input id="aiV" type="checkbox">形の画像も見せる(画像に対応したモデルだけ。見立ては外れることがあります)</label>
+<div id="aiI" class="n" role="status"></div>
+<div id="aiL" role="log" aria-label="AIとの会話" style="max-height:320px;overflow-y:auto;margin:8px 0"></div>
+<textarea id="aiT" rows="2" aria-label="AIへの希望" placeholder="例: もう少し大きくて、柔らかい感じにして" style="width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:8px 10px;resize:vertical"></textarea>
+<div style="display:flex;gap:8px;margin:6px 0 12px"><button id="aiS" style="flex:2;min-height:44px;background:var(--bg-accent);color:var(--text-accent)">送る</button><button id="aiN" style="flex:1;min-height:44px">会話を消す</button></div></details>
+<div style="font-size:13px;color:var(--text-secondary)">体の向きと姿勢</div>
+<div id="ps" style="display:flex;gap:4px;margin:4px 0 6px"></div>
+<div style="font-size:13px;color:var(--text-secondary)">見る向き</div>
+<div id="vs" style="display:flex;gap:6px;margin:4px 0 10px"></div>
+<div class="g">
+<label for="y">見る角度</label><input id="y" type="range" min="0" max="360" step="1" value="35" style="width:100%;min-width:0"><span id="yo" style="text-align:right"></span>
+<label for="z">拡大</label><input id="z" type="range" min="0.7" max="3" step="0.1" value="1" style="width:100%;min-width:0"><span id="zo" style="text-align:right">×1.0</span>
+</div>
+<details id="dt"><summary>詳細調整(39項目)</summary><div class="n">下線の付いた数値を押すと、数字で入力できます。</div><div class="g" data-g="main"></div>
+<details open data-g="body"><summary></summary><div class="g"></div></details>
+<details open data-g="strands"><summary></summary><div class="g"></div></details>
+<details open data-g="weak"><summary></summary><div class="g"></div><div style="display:flex;gap:4px;margin-top:8px"><button id="k0" style="flex:1;min-height:40px;font-size:13px">伸びの大きい所</button><button id="k1" style="flex:1;min-height:40px;font-size:13px">力の大きい所</button></div><div id="kn" class="n" style="margin-top:6px"></div></details>
+<details open data-g="gland"><summary></summary><div class="g"></div></details>
+<details open data-g="skin"><summary></summary><div class="g"></div></details>
+<details data-g="base"><summary></summary><div class="g"></div></details>
+<details data-g="tip"><summary></summary><div class="g"></div></details>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="ln" type="checkbox" checked>付け根の半径を体積に合わせる</label>
+</details>
+<div style="display:flex;gap:8px;margin-top:10px"><button id="gx" style="flex:1;min-height:44px">この形を保存(GLB)</button><button id="gi" style="flex:1;min-height:44px">条件を読み込む</button></div><input id="gf0" type="file" accept=".glb,.zip,model/gltf-binary,application/zip" hidden>
+<div id="gm0" class="n" role="status" style="margin:6px 0 0"></div>
+<button id="rs" style="width:100%;min-height:44px;margin-top:10px">標準に戻す</button>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="gh" type="checkbox">もう一方の状態の輪郭(オレンジ)</label>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="mh" type="checkbox" checked>網目の線を表示</label>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="arc" type="checkbox" checked>乳輪付近の範囲を緑で表示(「乳輪付近の硬さ」と「半径」が効く所)</label>
+<div style="display:flex;gap:16px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sl" type="checkbox">靭帯の配置を透かして見る</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="sg" type="checkbox">乳腺の配置を透かして見る</label></div>
+<div id="sn" class="n" style="margin-top:0"></div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px" aria-live="polite"><span style="color:var(--text-secondary)">片側の重さ</span><b id="o5" style="font-weight:500"></b><span style="color:var(--text-secondary)">胸の重さを除いた体格</span><b id="oa" style="font-weight:500"></b><span style="color:var(--text-secondary)">その体格の平均的な体積(片側)</span><b id="ob" style="font-weight:500"></b><span style="color:var(--text-secondary)">胸壁からの突出</span><b id="o1" style="font-weight:500"></b><span style="color:var(--text-secondary)">重力による先端の移動</span><b id="o2" style="font-weight:500"></b><span style="color:var(--text-secondary)">腰側の端まで(付け根の中心から)</span><b id="o4" style="font-weight:500"></b><span style="color:var(--text-secondary)">付け根の幅 × 高さ</span><b id="o7" style="font-weight:500"></b><span style="color:var(--text-secondary)">付け根のずれ(平均)</span><b id="o8" style="font-weight:500"></b><span style="color:var(--text-secondary)">鎖骨の間から先端まで(直線)</span><b id="o9" style="font-weight:500"></b><span style="color:var(--text-secondary)">先端から下の溝まで(皮膚沿い)</span><b id="oc" style="font-weight:500"></b><span style="color:var(--text-secondary)">乳輪付近の直径</span><b id="o6" style="font-weight:500"></b><span style="color:var(--text-secondary)">左右</span><b id="o3" style="font-weight:500"></b></div>
+<dialog id="nb" aria-labelledby="nt"><div id="nt" style="font-weight:600;margin-bottom:8px"></div><input id="ni" type="text" inputmode="text" autocomplete="off" aria-describedby="nr ne"><div id="nr" class="n" style="margin:8px 0 0"></div><div id="ne" role="alert" style="color:#D85A30;min-height:1.5em;font-size:13px"></div><div style="display:flex;gap:8px"><button id="nc" style="flex:1;min-height:44px">やめる</button><button id="nk" style="flex:1;min-height:44px;background:var(--bg-accent);color:var(--text-accent)">決定</button></div></dialog>
+<div id="ms" style="color:var(--text-secondary);margin-top:6px"></div>
+<div id="sp" class="n"></div>
+<p class="n"><!--ADULT-->仮定を含む計算上の模型で、実測した人の形ではありません。診断や治療の判断には使えません。指で押す、強く締め付けるといった計算にも使えません。つまみの範囲は実際の体より広いので、端の値は形の参考になりません。</p>
+<p><a href="references.html#about" style="color:var(--text-accent);display:inline-block;min-height:44px;line-height:44px">模型の説明</a>　<a href="references.html" style="color:var(--text-accent);display:inline-block;min-height:44px;line-height:44px">参考文献と利用条件</a><!--SOURCE--></p>
+</div>
+</main>
+<!--SCRIPTS-->
+</body></html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>参考文献と利用条件｜胸部の形と重力のモデル</title>
+<meta name="claude:search" content="「胸部の形と重力のモデル」で使った論文・データと、その利用条件、文献に基づかない仮定の一覧。">
+<meta name="description" content="「胸部の形と重力のモデル」で使った論文・データと、その利用条件、文献に基づかない仮定の一覧。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1b1d);--text-primary:light-dark(#1a1a1c,#f0f0f2);--text-secondary:light-dark(#5b5b62,#b2b2ba);--border-strong:light-dark(#b9b9c2,#55555f);--border-accent:light-dark(#534ab7,#afa9ec);--bg-accent:light-dark(#eeedfe,#3c3489);--text-accent:light-dark(#3c3489,#cecbf6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:16px 16px 48px;max-width:860px;background:var(--bg);color:var(--text-primary);font:15px/1.75 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+h1{font-size:21px;line-height:1.4;margin:4px 0 8px}h2{font-size:18px;line-height:1.4;margin:36px 0 8px;padding-top:12px;border-top:1px solid var(--border-strong)}h3{font-size:16px;margin:24px 0 6px}
+p,ul,ol{max-width:64ch}li{margin:4px 0}a{color:var(--text-accent);text-underline-offset:3px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--border-strong)}th{color:var(--text-secondary);font-weight:500;white-space:nowrap}td:first-child{width:30%}td:last-child{width:24%;color:var(--text-secondary)}tr>:nth-child(2){min-width:10em}tr>:nth-child(3):not(:last-child){white-space:nowrap}
+</style></head><body>
+<h1>胸部の形と重力のモデル：参考文献と権利関係</h1>
+<p>2027年1月1日時点。<a href="index.html">模型のページへ戻る</a></p>
+<h2>まとめ</h2>
+<p>この模型に取り込んだのは、論文の<strong>数値</strong>と、自作の計算プログラムだけです。論文の図、写真、本文、他人の3D形状、他人のプログラムは含まれていません。</p>
+<ul>
+<li>数値などの事実そのものは、一般に著作権の対象になりません。出典を示せば、計算に使うことに大きな問題はないと考えられます。</li>
+<li>論文の<strong>図や本文の転載</strong>は別です。「All rights reserved」の論文では許可が要ります。CC BYの論文は、著者名と出典を示せば転載できます。</li>
+<li>体格データのANSUR IIは、米軍が<a rel="noopener" href="https://apps.dtic.mil/sti/html/tr/ADA611869/">配布制限なしの一般公開</a>としています。</li>
+<li>比較に動かしたNatuPyは<a rel="noopener" href="https://github.com/mino-minomushi/NatuPy">MITライセンス</a>です。コードも係数も、この模型には入れていません。</li>
+<li>出典を特定し直せていない数値が5つあります。最後の節にまとめました。</li>
+</ul>
+<p>これは法律の専門家の判断ではありません。商用の利用や出版の前には、弁護士や各出版社に確認してください。</p>
+<h2>模型の形と動きに使った資料</h2>
+<p>通常サイズの形と動きは、主に次の資料の数値に合わせて決めました。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>使った数値</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.3390/app12178578">Suh・Park 2022</a></td>
+<td>156人の立位スキャンから分けた4タイプの寸法と体積</td>
+<td>オープンアクセス誌。条件は論文ページで要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.clinbiomech.2022.105760">Norris ほか 2022</a></td>
+<td>80人が水中から立位になったときの先端の動き（下32、外6、後ろ4 mm）</td>
+<td>All rights reserved</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.jbiomech.2016.10.012">Mills ほか 2016</a></td>
+<td>14人の先端の動き（下25.7、外7.4、後ろ15.3 mm）</td>
+<td>All rights reserved</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.clinbiomech.2017.10.005">Sanchez ほか 2017</a></td>
+<td>立位での皮膚の最大の伸び（14〜75%）</td>
+<td>All rights reserved</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://core.ac.uk/download/153389301.pdf">Sanchezの博士論文</a></td>
+<td>14人の個別値と、胴体の軸の傾き</td>
+<td>大学の公開論文。転載は要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1093/asjof/ojaf116">Abbott ほか 2025</a></td>
+<td>女性50人のCTによる胸壁のカーブ</td>
+<td>CC BY</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://apps.dtic.mil/sti/html/tr/ADA611869/">ANSUR II</a></td>
+<td>女性1,986人の胴体の幅と奥行き</td>
+<td>一般公開、配布制限なし</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1080/2000656X.2020.1828896">Fujisawa ほか 2020</a></td>
+<td>日本人145人の、のど元から下のひだまでの長さ</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1002/jum.14877">Şendur ほか 2018</a></td>
+<td>乳輪付近と皮膚の硬さの違い</td>
+<td>要確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2>運動と大きい症例の比較に使った資料</h2>
+<p>歩行と走行はPubMed収録の測定論文と、大きい症例は手術の報告と比べました。</p>
+<h3>歩行と走行</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>使った数値</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1080/02640414.2010.521944">Scurr ほか 2011</a></td>
+<td>Dカップ21人の揺れ（歩行4.2±1.0 cm、走行15.2±4.2 cm）</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1123/jab.25.4.322">Scurr ほか 2009</a></td>
+<td>揺れの56%が上下方向であること</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1249/MSS.0b013e31824bd62c">Wood ほか 2012</a></td>
+<td>走行時の3方向の揺れの幅</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1080/00140139.2013.777798">Chen ほか 2013</a></td>
+<td>減衰比0.215</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.jbiomech.2017.11.027">Cai ほか 2018</a></td>
+<td>減衰比の比較</td>
+<td>All rights reserved</td>
+</tr>
+</tbody>
+</table></div>
+<h3>大きい症例</h3>
+<p>体積は、切除した重さに、手術後に残る分を600 gと仮定して足した推定値です。全摘のLi ほかだけは、この600 gを足していません。患者の平均と1人の症例が混ざっています。「上」は鎖骨の間から先端まで、「下」は先端から下の溝までの長さです。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>使った数値</th>
+<th>推定した体積</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1007/s00266-021-02351-y">Wolter ほか 2021</a></td>
+<td>37人の平均で上38.3 cm。論文中の個別5例も比較に使用</td>
+<td>2.0 L</td>
+<td>著者が著作権を保持。要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1007/s00266-024-03913-6">Anlatici ほか 2024</a></td>
+<td>患者の平均41.0 cm</td>
+<td>2.5 L</td>
+<td>著者が著作権を保持。要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1097/GOX.0000000000005989">Melancon ほか 2024</a></td>
+<td>1人の症例（BMI 54）。上60 cm、下27 cm、付け根の幅31〜32 cm。測り方の記載は確認できず</td>
+<td>6.6 L</td>
+<td>著者が著作権を保持。要確認</td>
+</tr>
+</tbody>
+</table></div>
+<p>次の資料は、乳頭の位置と、1人ずつのばらつきを確かめるために加えました。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>使った数値</th>
+<th>推定した体積</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://digitalcommons.providence.org/cgi/viewcontent.cgi?article=1012&amp;context=gme_wamt_all">Li・Teotia・Haddock 2022</a></td>
+<td>312側の平均。上26.8、下10.6、付け根の幅15.3 cm</td>
+<td>0.9 L</td>
+<td>記載なし。要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.jpra.2026.01.012">Alsiaghi ほか 2026</a></td>
+<td>30側の平均。上33.6、下18.6 cm。個別5例も使用</td>
+<td>1.5 L</td>
+<td>CC BY</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1055/s-0044-1787721">Kanjoor ほか 2024</a></td>
+<td>15人の上の長さ、BMI、切除した重さ</td>
+<td>1.5〜2.7 L</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://www.hmpgloballearningnetwork.com/site/eplasty/original-research/safety-long-inframammary-fold-nipple-lengths-inferior-pedicle-breast">Kumar ほか 2023</a></td>
+<td>221人の平均。上33.6、下16.0、付け根の幅18.4 cm。幅の確認だけに使用</td>
+<td>記載なし</td>
+<td>All rights reserved</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.3389/fgwh.2026.1822760">Wang ほか 2026</a></td>
+<td>付け根の幅。標準14.9、過体重16.9、肥満19.4 cm</td>
+<td>なし</td>
+<td>要確認</td>
+</tr>
+</tbody>
+</table></div>
+<h3>調整に使っていない実測</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>比べた数値</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://researchprofiles.canberra.edu.au/en/publications/three-dimensional-scanning-for-improved-bra-design/">キャンベラ大学の49人の測定</a></td>
+<td>平均1,038 mLで28.5 cm</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1371/journal.pone.0172122">Huang ほか 2017</a></td>
+<td>中国の605人、平均340 mLで21.6 cm</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.21037/gs-2025-1-577">Kuuskeri ほか 2026</a></td>
+<td>長さの区分ごとの体積。検索結果の抜粋だけで確認</td>
+<td>要確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2>自動フィット用のデータに使った数値</h2>
+<p>模型のページには、形を画像に合わせるときの優先順位のデータ（JSON）が入っています。その「自然な範囲」とばらつきに使った数値です。±は標準偏差、かっこ内は最小〜最大です。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>使った数値</th>
+<th>対応する項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1371/journal.pone.0172122">Huang ほか 2017</a></td>
+<td>中国の患者605人（乳がんまたは良性の病気）、左右1,210側。体積340.0±109.1 mL（91.8〜919.2）。付け根の幅14.3±1.4 cm（8.5〜23.5）。左右のすき間1.75±0.6 cm（0.3〜4.8）。乳輪の横の直径3.8±1.0 cm（1.1〜8.6）</td>
+<td>v 体積、r 付け根の半径、d 付け根の間隔、w 乳輪付近の半径</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://researchprofiles.canberra.edu.au/en/publications/three-dimensional-scanning-for-improved-bra-design/">キャンベラ大学の測定</a></td>
+<td>49人。体積1,038±450 mL（302〜2,265）。抄録で確認。抄録のBMI（平均9.5）は現実的でない値なので使っていない</td>
+<td>v 体積</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.3390/jcm15052028">Güler ほか 2026</a></td>
+<td>美容目的の手術を受けた50人。BMI 24.74±4.78（18.22〜39.90）。付け根の幅14.32±3.30 cm（10.0〜24.5、32人）。高さ11.26±1.34 cm（8.0〜13.5、30人）。高さ÷幅0.83±0.16（0.47〜1.10、29人）。乳頭の間隔22.23±4.98 cm（14.5〜38.0、41人）</td>
+<td>b BMI、u 縦横比、d 付け根の間隔（比較だけ）</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.3390/app12178578">Suh・Park 2022</a></td>
+<td>26〜35歳の156人。平均身長162.93±5.56 cm、体重65.56±7.87 kg</td>
+<td>f 身長、b BMI</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1002/jum.14877">Şendur ほか 2018</a></td>
+<td>18〜79歳の200人。皮膚30.68±9.11 kPa、乳輪31.35 kPa。抄録で確認</td>
+<td>J 皮膚の硬さ、n 乳輪付近の硬さ</td>
+</tr>
+</tbody>
+</table></div>
+<h3>論文の数値から計算した値</h3>
+<p>次の値は自分の計算です。論文の値として引用しないでください。</p>
+<ul>
+<li><strong>体積の範囲（91.8〜2,265 mL）:</strong> Huang ほかとキャンベラ大学の、最小と最大をつないだもの</li>
+<li><strong>付け根の半径の範囲（4.4〜12.2 cm）:</strong> Huang ほかの付け根の幅を、縦横比1.08として半径に直したもの</li>
+<li><strong>乳輪付近の半径の範囲（0.55〜4.3 cm）:</strong> Huang ほかの乳輪の直径の半分</li>
+<li><strong>BMI 24.7:</strong> Suh・Parkの平均身長と平均体重から計算したもの。標準のBMI 25と比べるために使用</li>
+<li><strong>付け根の間隔16.05 cm:</strong> Huang ほかの付け根の幅と左右のすき間の平均を足したもの。標準の16.0 cmと比べるために使用</li>
+<li><strong>体積506 mL:</strong> Suh・Parkの4タイプの平均体積を、人数で重みづけたもの。標準の500 mLと比べるために使用</li>
+</ul>
+<p>対象者は患者や手術を受けた人が多く、一般の成人を代表する範囲ではありません。付け根の幅と高さは、論文ごとに測り方が違う可能性があります。数値は自動抽出で読んだものを含むため、引用する前に原文の表で確かめてください。</p>
+<h2>解剖と仮定の根拠にした資料</h2>
+<p>靭帯の付き方、付け根の形、下垂の要因は、次の資料を参考にしました。数値を計算に使ったのは、Güler ほかの付け根の幅とBMIの関係だけです。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>参考にした点</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1097/00006534-199805000-00009">Würinger ほか 1998</a></td>
+<td>内側と外側の縦の靭帯、水平の膜</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1097/PRS.0000000000004948">Rehnke ほか 2018</a></td>
+<td>乳房を包む膜と胸壁への付着</td>
+<td>CC BY-NC-ND 4.0。商用の転載と改変は不可</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1002/ar.25456">Hall ほか 2024</a></td>
+<td>体の前面の層と乳房の関係</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1007/s10237-022-01582-5">Briot ほか 2022</a></td>
+<td>クーパー靭帯の引っ張り試験</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.3390/jcm15052028">Güler ほか 2026</a></td>
+<td>付け根の幅（平均14.3 cm）とBMIの関係。BMI 1あたり約0.38 cm広がるという値は、論文の表からの自分の計算</td>
+<td>CC BY（版の番号は要確認）</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1152/physiol.00024.2019">McGhee・Steele 2020</a></td>
+<td>乳房の力学の総説、皮膚の加齢変化</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.asj.2008.07.004">Rinker ほか 2008</a></td>
+<td>下垂の要因（年齢、BMI、妊娠回数、喫煙など）</td>
+<td>要確認</td>
+</tr>
+</tbody>
+</table></div>
+<h3>乳腺の範囲と動き</h3>
+<p>乳腺の描き方を直し、「乳腺の広がり」の項目を加えるときに確かめた資料です。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>参考にした点</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1118/1.3271346">Nie ほか 2010</a></td>
+<td>230人のMRI。脂肪と入り混じる141人、中央にまとまる89人</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1118/1.3567147">Huang SY ほか 2011</a></td>
+<td>219件の乳房CT。乳腺は主に中央に分布。抄録で確認</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1097/00006534-200201000-00011">Cruz-Korchin ほか 2002</a></td>
+<td>大きい乳房の手術25人。中央は乳腺7%と線維29%、外側は乳腺1〜3%と線維5%。抄録で確認</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1111/j.1469-7580.2005.00417.x">Ramsay ほか 2005</a></td>
+<td>授乳中の21人の超音波。乳腺と脂肪の分布は個人差が大きい。抄録で確認</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://arxiv.org/pdf/1811.10221">乳房の力学モデルの論文（arXiv 1811.10221）</a></td>
+<td>乳房と胸の筋肉の間に、ゆるく滑る層があること。検索結果の抜粋で確認</td>
+<td>要確認</td>
+</tr>
+</tbody>
+</table></div>
+<h3>乳腺と脂肪の硬さの差</h3>
+<p>「脂肪との混ざり方」で、乳腺の量・硬さ・混ざり方から実効の硬さを計算するときに参考にした資料です。模型の値（脂肪の12倍）は、通常サイズの形に合わせて決めました。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>参考にした点</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1088/0031-9155/52/6/002">Samani ほか 2007</a></td>
+<td>小さい変形では、乳腺と脂肪の硬さはほぼ同じ</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1177/016173469802000403">Krouskop ほか 1998</a></td>
+<td>大きい変形では乳腺が脂肪の約10倍。線維は10〜100倍</td>
+<td>要確認</td>
+</tr>
+<tr>
+<td><a rel="noopener" href="https://doi.org/10.1016/j.ejrad.2013.06.029">Golatta ほか 2013</a></td>
+<td>97人の超音波。波の速さは乳腺3.23、脂肪2.5 m/s（硬さの比では約1.7倍、換算は自分の計算）</td>
+<td>要確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2>プログラムと素材</h2>
+<p>ページは自作のHTMLと計算プログラムだけでできていて、外部の部品、画像、フォントは読み込んでいません。</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>使い方</th>
+<th>利用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a rel="noopener" href="https://github.com/mino-minomushi/NatuPy">NatuPy</a></td>
+<td>別に動かして、走行時の揺れを比べただけ。ページには含まない</td>
+<td>MIT License, Copyright (c) 2026 るー</td>
+</tr>
+<tr>
+<td>gait-motion-lab</td>
+<td>NatuPyに同梱された検証用の走行データの元。ページには含まない</td>
+<td>MIT License, Copyright (c) 2026 Gait Motion contributors</td>
+</tr>
+<tr>
+<td>胴体の形</td>
+<td>公開された寸法から自作。実在の人の3Dデータではない</td>
+<td>第三者の素材なし</td>
+</tr>
+<tr>
+<td>靭帯・乳腺の図</td>
+<td>計算に使う束と範囲を描いたもの。論文の図の写しではない</td>
+<td>第三者の素材なし</td>
+</tr>
+</tbody>
+</table></div>
+<p>今後NatuPyのコードを取り込む場合は、著作権表示とMIT Licenseの全文を添える必要があります。</p>
+<h2>文献に基づかない仮定</h2>
+<p>次の値は、実測に合うように選んだものか、作業のために置いた仮定です。文献の値として引用しないでください。</p>
+<ul>
+<li>靭帯全体の向き（脇へ45度）と、扇状の広がり</li>
+<li>上側の付着の幅（約5 cm）と、脇の組織の厚み（1 cm）</li>
+<li>靭帯が弱る規則と、その速さの係数</li>
+<li>始まりの靭帯の強さ「半分」</li>
+<li>走るときの胴体のひねりと傾き</li>
+<li>手術後に残る組織の重さ（600 g）</li>
+<li>大きい症例の付け根の高さと、乳腺の割合（15%）、乳頭が皮膚の上で下がる量</li>
+<li>乳腺の広がり（付け根の半径の65%）と、中央にまとまった円すい形の分布</li>
+<li>乳腺の硬さ（脂肪の12倍）。通常サイズの形に合わせて決めた値で、線維や膜の支えを含む見かけの硬さ</li>
+<li>脂肪と入り混じる乳腺を、球の粒が混ざった材料の式（<a rel="noopener" href="https://uio.no/studier/emner/matnat/math/nedlagte-emner/MEK4540/h09/undervisningsmateriale/halpintsai_review.pdf">Halpin-Tsai</a>）で表すこと。混ざり方が違っても、無重力での形はほぼ同じとすること</li>
+<li>BMIによる体型の変化</li>
+<li>「皿型」「おわん型」などの、名前で呼ばれる形</li>
+</ul>
+<h2>確認できなかったことと、利用するときの注意</h2>
+<h3>出典を特定し直せていない数値</h3>
+<ol>
+<li>約1.5 Lで32.1 cmの手術報告。<strong>靭帯が弱る速さは、この1件に合わせて決めました。</strong> 条件の近い<a rel="noopener" href="https://doi.org/10.1016/j.jpra.2026.01.012">Alsiaghi ほか 2026</a>の平均33.6 cmと、約1.5 Lの8人の中央値でも、靭帯がほとんど残らないという結果は変わりませんでした。</li>
+<li>減衰比の上側の値（約0.48）</li>
+<li>寝た姿勢から立ったときの、下のひだのずれ（4.5〜5 mm）</li>
+<li>ボタンにある「8.6 kgの例」と「10 kgの例」</li>
+<li>歩行時の胴体の揺れ幅</li>
+</ol>
+<h3>利用や再配布をするとき</h3>
+<ul>
+<li>使った数値には、上の表の論文を出典として示してください。</li>
+<li>「要確認」は、利用条件を確かめられなかった論文です。図や本文を載せる前に、論文ページの表示を見てください。</li>
+<li>論文の多くは、全文ではなく要約や自動抽出で読みました。数値を引用する前に原文で確かめてください。</li>
+<li>研究や設計の参考用の計算例です。診断や治療の判断には使えません。</li>
+</ul>
+<p>DOIはCrossrefで照合し、確認した範囲では撤回の記録はありませんでした。一部の書誌と抄録はPubMedから得ています。</p>
+</body></html>

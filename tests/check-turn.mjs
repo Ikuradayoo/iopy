@@ -1,0 +1,20 @@
+// Turning the body by hand in the built page: the shape must follow while the hand still holds it, and the end must be the same
+// as a calculation from the start.   node tests/check-turn.mjs [docs/index.html]
+import { withPage } from './compare-pages.mjs';
+const T = `(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out=[],ok=(n,x,t='')=>out.push([n,!!x,String(t)]),c=$('c'),done=async()=>{await wait(60);while(!SDONE||want)await wait(30);await wait(900);},far=(A,B)=>{let m=0;for(const k of [0,1])for(let i=0;i<A[k].length;i++)m=Math.max(m,Math.abs(A[k][i]-B[k][i]));return m;};while(!SDONE)await wait(50);const rust=CAN.turn;
+yaw=0;const stand=S[1];let n=0;const o=ENG.onmessage;ENG.onmessage=e=>{if(e.data.live)n++;o(e);};
+const drag=async(moves,hold=500)=>{let x=200,y=200;$('mdM').onclick();c.onpointerdown({clientX:x,clientY:y,pointerId:1});for(const [a,b] of moves)for(let i=0;i<10;i++){c.onpointermove({clientX:x+=a/10,clientY:y+=b/10});await wait(16);}await wait(hold);};
+await drag([[-180,0]]);const t0=n,held=cur;ok('turning to the side sets the angle',Math.round(ph*180/PI)==90,ph*180/PI);ok(rust?'the shape follows while it is held':'JS version: only the picture leans while it is held',rust?n>20&&far(held,stand)>1:n==0&&held===cur,n+' shapes, moved '+far(held,stand).toFixed(2)+' cm');
+c.onpointerup();ok('inputs are set after letting go',val('q')==90&&val('p')==0);await done();const end=S[1],near=far(held,end);if(rust)ok('the followed shape was already close to the exact one',near<.3,near.toFixed(3)+' cm');
+ok('the exact shape is shown in the end',far(cur,end)<1e-9);
+await drag([[180,0]],0);c.onpointerup();await wait(200);await drag([[0,90]],100);c.onpointerup();await done();ok('grabbing again during the calculation',val('p')==45&&val('q')==0,val('p')+' '+val('q'));const again=S[1];await chestModel.reset();await chestModel.set({p:45});ok('the end does not depend on the way there',far(again,S[1])<.03,far(again,S[1]).toFixed(4)+' cm');
+const b=S[1];await drag([[40,0],[-40,0]],0);c.onpointerup();await wait(300);ok('back at the start: nothing is calculated again',!want&&S[1]===b&&far(cur,b)<1e-9&&Math.abs(th*180/PI-45)<1e-9);
+$('f').value=180;$('f').oninput();await drag([[0,30]],0);const m=hand;c.onpointerup();await done();ok('turning right after a slider was moved',m==!!rust&&val('f')==180&&val('p')==60);
+await chestModel.reset();$('g0').onclick();await drag([[-60,0]],0);ok('weightless: nothing to follow',!hand);c.onpointerup();await done();$('g1').onclick();await chestModel.reset();
+const w=await chestModel.move('walk');chestModel.stop();await drag([[-90,0]],400);const z=cur;c.onpointerup();await done();ok('also after a walk',w.ok&&val('q')==45&&(!rust||far(z,S[1])<.3),far(z,S[1]).toFixed(3)+' cm');
+// sliders and knobs
+await chestModel.reset();for(const [name,id,from,to] of [['volume','v',16,24],['spacing','d',16,20],['tension','S',40,0],['BMI','b',25,35],['softness knob','kb_soft',0,80],['size knob','kb_size',0,100]]){const before=S[1];n=0;for(let i=1;i<=12;i++){$(id).value=from+(to-from)*i/12;$(id).oninput();await wait(25);}await wait(200);const u=cur,k=n;await done();ok(name+(rust?': follows, and ends close to the exact shape':': calculated after the hand rests'),rust?k>3&&far(u,before)>.05&&far(u,S[1])<.5:k==0,k+' shapes, moved '+far(before,S[1]).toFixed(2)+' cm, off by '+far(u,S[1]).toFixed(2)+' cm');await chestModel.reset();}
+$('S').value=0;$('S').oninput();await wait(60);$('S').value=40;$('S').oninput();await done();ok('there and back',far(S[1],stand)<.03,far(S[1],stand).toFixed(4));
+return JSON.stringify(out);})()`;
+const pages = process.argv[2] ? [process.argv[2]] : ['docs/index.html', 'docs/js/index.html'], all = await Promise.all(pages.map(p => withPage(p, T).then(JSON.parse)));
+all.forEach((r, i) => { r.forEach(x => (i === 0 || !x[1]) && console.log(x[1] ? 'ok    ' : 'FAILED', x[0], x[2])); console.log(pages[i], r.filter(x => x[1]).length + ' of ' + r.length + ' checks passed'); }); process.exit(all.flat().some(x => !x[1]) ? 1 : 0);
