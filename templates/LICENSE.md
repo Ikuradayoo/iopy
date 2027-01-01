@@ -1,6 +1,6 @@
 # 胸部モデル共有ライセンス 1.0（Chest Model Share-Alike License 1.0）
 
-Required Notice: Copyright 2027 @@OWNER@@ (@@URL@@)
+Required Notice: Copyright 2027 Ikuradayoo (https://github.com/Ikuradayoo/iopy)
 
 このライセンスは、第1部（追加の条件）と第2部（PolyForm Noncommercial License 1.0.0 の全文、変更なし）でできています。両方が適用され、内容が食い違うときは第1部が優先します。PolyForm Project が作成または承認したライセンスではありません。
 
@@ -46,7 +46,7 @@ Required Notice: Copyright 2027 @@OWNER@@ (@@URL@@)
 3. 本ソフトウェアから変えたことと、おもな変更点を示す。
 4. 「Required Notice:」で始まる行を残す。
 5. 画面、説明書、配布ページのうち、利用する人の目に入る場所に、次の系統を書く。改変版の改変版など、その先のすべての改変版でも同じとする。
-   - 「@@NAME@@」（@@URL@@）を元にした改変版であること。
+   - 「IOpy」（https://github.com/Ikuradayoo/iopy）を元にした改変版であること。
    - 別の改変版を元にしたときは、その直接の元の名前と入手先。
 
 自分だけで使い、他人に提供しない改変版には、この義務はありません。
@@ -75,7 +75,7 @@ The software is licensed under Part 1 (these additional terms) and Part 2 (the c
 
 **3. Use in works.** You may include the software and modified versions in works, including commercial works, and sell those works, free of charge, if (1) the manual, the credits or the distribution page of the work shows the lines beginning with "Required Notice:" and where to get this license, and (2) you follow section 4 for any modified version you include. Section 4 covers only the included software and modified versions, not the other parts of the work, such as the game's own code, art, sound or story.
 
-**4. Modified versions must be public and free.** If you provide a modified version to others, then by the time you begin you must (1) publish its complete source code, in the form preferred for making changes, with the instructions needed to run it, where anyone can get it free of charge and without registration or request, and keep it published while you provide the modified version and for one year after you stop; (2) license it under this same license, without adding terms or restrictions; (3) state that you changed it and the main changes; (4) keep the lines beginning with "Required Notice:"; and (5) show its lineage where users will see it, on the screen, in the manual or on the distribution page: that it is a modified version of "@@NAME@@" (@@URL@@) and, if it is based on another modified version, the name of that direct parent and where to get it. This applies to every later modified version as well. A modified version that you use only yourself and do not provide to others carries no such duty.
+**4. Modified versions must be public and free.** If you provide a modified version to others, then by the time you begin you must (1) publish its complete source code, in the form preferred for making changes, with the instructions needed to run it, where anyone can get it free of charge and without registration or request, and keep it published while you provide the modified version and for one year after you stop; (2) license it under this same license, without adding terms or restrictions; (3) state that you changed it and the main changes; (4) keep the lines beginning with "Required Notice:"; and (5) show its lineage where users will see it, on the screen, in the manual or on the distribution page: that it is a modified version of "IOpy" (https://github.com/Ikuradayoo/iopy) and, if it is based on another modified version, the name of that direct parent and where to get it. This applies to every later modified version as well. A modified version that you use only yourself and do not provide to others carries no such duty.
 
 **5. No sale.** You may not sell or rent the software or a modified version itself, or charge for its use, however much it was changed. Selling output (section 2) and works (section 3) is not covered by this prohibition.
 

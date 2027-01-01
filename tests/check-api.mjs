@@ -13,7 +13,7 @@ const view=JSON.stringify([yaw,pit,zm,on]),f=c.picture({yaw:0,pitch:0}),q=c.pict
 await c.set({d:18.25,S:33.3});const e=JSON.parse(c.presetEntry('試し'));ok('presetEntry holds exactly this shape',e.values.d==18.25&&e.values.S==33.3);const now=JSON.stringify(c.state().values);await c.reset();await new Promise(r=>{waiting.push(r);preset(e.values,e.name);});ok('and gives it back',JSON.stringify(c.state().values)==now);
 const m=await c.move('walk');ok('move',m.ok&&/cm/.test(m.total)&&c.state().showing=='walk');const g=await c.set({G:.5});ok('a change ends the walk',g.ok&&c.state().showing=='gravity');
 const w=await c.set({E:40});ok('weakening works after a walk',w.ok&&c.state().values.E==40);
-await c.set({p:45,E:0});ok('no walk while leaning',!(await c.move('run')).ok);
+await c.set({p:45,E:0});const u=await c.move('run');ok('a leaning body stands up to run',u.ok&&c.state().values.p==0&&c.state().showing=='run');
 const two=await Promise.all([c.set({p:0}),c.set({S:10})]);ok('two calls at once both get an answer',two.every(r=>r.ok)&&c.state().values.S==10);
 return JSON.stringify(out);})()`;
 const pages = ['docs/index.html', 'docs/js/index.html'], all = await Promise.all(pages.map(p => withPage(p, T).then(JSON.parse)));

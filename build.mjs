@@ -6,7 +6,8 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 // the modules share one scope in the page, so their import lines and the word "export" are dropped
 const part = p => read(p).replace(/^import .*\n/gm, '').replace(/^export /gm, '');
 const safe = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
-// name of the tool, author and addresses: change them only in site.json
+// name of the tool, author and addresses: change them only in site.json. The licence names the original on purpose and does
+// not follow site.json, because a modified version has to keep that notice.
 const site = JSON.parse(read('site.json')), NAME = '胸部の形と重力のモデル';
 const fill = s => s.replaceAll('@@NAME@@', site.name).replaceAll('@@OWNER@@', site.owner || '（公開時に入れる）').replaceAll('@@URL@@', site.repository || '（公開時に入れる）').replaceAll('@@SUBTITLE@@', site.subtitle).replaceAll('@@PAGES@@', site.pages || '（公開時に入れる）');
 for (const f of ['README.md', 'LICENSE.md', 'SPEC.md']) fs.writeFileSync(new URL(f, import.meta.url), fill(read('templates/' + f)));

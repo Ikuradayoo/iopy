@@ -1,5 +1,5 @@
 // Does the same things in the original page and in the built pages, in a real Chrome without a window, and compares
-// the picture, the numbers and the texts after every step.   node build.mjs && node tests/compare-pages.mjs   (CHROME=path of another browser)
+// the picture, the numbers and the texts after every step.   node build.mjs && node tests/compare-pages.mjs [file.html for pictures that differ much]   (CHROME=path of another browser)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -45,12 +45,16 @@ const harness = (steps, own) => `(async()=>{
  await Promise.all(Object.keys(pages).map(k=>new Promise(r=>{const e=f[k]=document.createElement('iframe');e.style.cssText='width:420px;height:900px;border:0';e.onload=r;e.src=pages[k];document.body.append(e);})));
  const ev=(k,s)=>f[k].contentWindow.eval(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
  for(const k in f)if(k!='original')ev(k,"$('gh').checked=true"); // on in the original, off at first in the new pages
+ // Chrome moves a canvas that is read often from the graphics card to the processor, which changes the edges a little: start there
+ for(const k in f)ev(k,"$('c').getContext('2d',{willReadFrequently:true})");
+ // the first calculation must be finished, because the original ignores a click on 歩く before that
+ await Promise.all(Object.keys(f).map(async k=>{while(!ev(k,'SDONE'))await wait(50);}));
  for(const [name,code,check] of ${JSON.stringify(steps)}){
   await Promise.all(Object.keys(f).map(async k=>{if(code)ev(k,code);await wait(230);const t=performance.now();while(!ev(k,${JSON.stringify(READY)})){if(performance.now()-t>60000)throw new Error(name+' / '+k+': not finished: '+ev(k,"$('ms').textContent"));await wait(30);}await wait(60);}));
   const s=Object.fromEntries(Object.keys(f).map(k=>[k,ev(k,${JSON.stringify(STATE)})])),o=s.original||s.js;for(const k of Object.keys(f))if(check&&!ev(k,check))out.push({name,page:k,text:['not as expected: '+check],px:0,big:0,drawn:0,n:0});
   for(const k of ['js','rust']){if(s[k]===o)continue;const q=s[k],text=Object.keys(o.t).filter(i=>o.t[i]!==q.t[i]&&!(k=='rust'&&i=='glb')).map(i=>i+': '+o.t[i]+' -> '+q.t[i]);let px=-1,big=0;if(q.w==o.w&&q.h==o.h){px=0;const dpr=devicePixelRatio;for(let i=0;i<o.d.length;i+=4){const n=i/4,cx=n%o.w;if(cx>o.w-108*dpr&&(n-cx)/o.w<84*dpr)continue;const m=Math.max(Math.abs(o.d[i]-q.d[i]),Math.abs(o.d[i+1]-q.d[i+1]),Math.abs(o.d[i+2]-q.d[i+2]),Math.abs(o.d[i+3]-q.d[i+3]));if(m){px++;big=Math.max(big,m);}}}
    let drawn=0;for(let i=3;i<o.d.length;i+=4)if(o.d[i])drawn++;
-   out.push({name,page:k,text,px,big,drawn,n:Object.keys(o.t).length});}
+   const pics=px>drawn*.05?[s.original?'original':'js',k].map(n=>f[n].contentWindow.document.getElementById('c').toDataURL()):null;out.push({name,page:k,text,px,big,drawn,pics,n:Object.keys(o.t).length});}
  }
  return JSON.stringify(out);})()`;
 
@@ -96,6 +100,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     bad.forEach(r => console.log('  ', r.name, r.px < 0 ? 'the pictures have different sizes' : `${r.px} of ${r.drawn} pixels differ (by up to ${r.big} of 255)`, r.text.slice(0, 6).join(' | ')));
   }
   console.log(((performance.now() - t0) / 1000).toFixed(0) + ' s');
-  // the Rust version may differ in a few pixels, but not in a text
-  process.exit(all.some(r => r.text.length || (r.page === 'js' && r.px)) ? 1 : 0);
+  // the Rust version may differ in a few pixels, but not in a text and not in a large part of the picture
+  const large = all.filter(r => r.pics); large.forEach((r, i) => console.log('LARGE DIFFERENCE', r.page, r.name, r.px, 'pixels'));
+  if (process.argv[2] && large.length) { fs.writeFileSync(process.argv[2], '<body style="font:14px sans-serif">' + large.map(r => `<p>${r.page} ${r.name}<br>${r.pics.map(p => `<img src="${p}" style="border:1px solid #ccc">`).join(' ')}</p>`).join('')); console.log('pictures:', process.argv[2]); }
+  process.exit(large.length || all.some(r => r.text.length || (r.page === 'js' && r.px)) ? 1 : 0);
 }

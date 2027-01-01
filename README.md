@@ -83,7 +83,8 @@ chestModel.presetEntry('名前')             今の形を presets.json に足せ
 | `common/` | 画面と計算の両方が使う部品（点の並び、胴体、長さの測り方） |
 | `engine-js/` | JS版の計算 |
 | `engine-rust/` | Rust版の計算 |
-| `templates/` / `site.json` | READMEとライセンスの元 / ツールの名前、作者名、公開先（ここを直して `node build.mjs`） |
+| `templates/` | README、ライセンス、仕様書の元の文章。直すときはこちらを直す（外側にある同じ名前のファイルは `build.mjs` が作る） |
+| `site.json` | ツールの名前、作者名、公開先のアドレス。直して `node build.mjs` を実行すると、ページとREADMEに反映される |
 | `tools/` | ローカルLLMと会話するときにページを開くファイル（Windows） |
 | `tests/` | 正解データ47件と、照合するプログラム |
 | `SPEC.md` | 物理計算の仕様書。式、定数と根拠、確認用の値 |

@@ -18,8 +18,8 @@ return go(()=>{for(const i in o)put(i,o[i]);if('r' in o){LV0=ml();}calc();});},
 knobs:async o=>{const e=check(o,()=>-1,()=>1,i=>KNOBS.some(k=>k.id===i),'つまみ');if(e.length)return fail(e);return go(()=>{turn({...KN,...o});clearTimeout(tm);calc();});},
 preset:async n=>{const p=PRESETS.groups.flatMap(g=>g.items).find(p=>p.name===n);return p?go(()=>preset(p.values,p.name)):fail('その名前のプリセットはありません: '+names().join('、'));},
 reset:()=>go(()=>$('rs').onclick()),
-// 'walk' or 'run': swing of the tip against the trunk over one stride (cm). stop() returns to the standing shape
-move:async k=>{if(k!='walk'&&k!='run')return fail("'walk' か 'run' を渡してください");if(!SDONE)return fail('計算がまだ終わっていません');const w=wait();startEx(k);if(!EX){waiting=[];return fail($('ms').textContent);}const r=await w;return r.ok?{ok:true,swing:$('xa').textContent,total:$('xq').textContent,strandStretch:$('xc').textContent,strandForce:$('xd').textContent,skinStretch:$('xe').textContent}:fail(r.error);},
+// 'walk' or 'run': swing of the tip against the trunk over one stride (cm). A leaning body stands up first. stop() returns to the standing shape
+move:async k=>{if(k!='walk'&&k!='run')return fail("'walk' か 'run' を渡してください");if(val('p')||val('q')){const r=await go(()=>{put('p',0);put('q',0);calc();});if(!r.ok)return r;}if(!SDONE)return fail('計算がまだ終わっていません');const w=wait();startEx(k);if(!EX){waiting=[];return fail($('ms').textContent);}const r=await w;return r.ok?{ok:true,swing:$('xa').textContent,total:$('xq').textContent,strandStretch:$('xc').textContent,strandForce:$('xd').textContent,skinStretch:$('xe').textContent}:fail(r.error);},
 stop:()=>{endEx();on=1;show(0);return state();},
 // PNG as a data address. yaw: 0 front, 90 side, 180 back; pitch: 90 from above; outline: the shape of the other state in orange
 picture:({yaw:y=35,pitch=17,zoom=1,weightless=false,outline=false,mesh=false}={})=>{if(!S[1]||!S[1].length)return fail('計算がまだ終わっていません');const old=[yaw,pit,zm,on,$('gh').checked,$('mh').checked];yaw=y*PI/180;pit=pitch*PI/180;zm=Math.max(.7,Math.min(3,zoom));on=weightless?0:1;$('gh').checked=outline;$('mh').checked=mesh;
